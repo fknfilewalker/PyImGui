@@ -185,7 +185,8 @@ The module follows these conventions:
 - The colors of a style are indexed by its `Col_` enum: `style.colors[imgui.Col_.text] = (1, 1, 1, 1)`.
   The same goes for `implot.Style` and `imguizmo.Style`.
 - The backends are the submodules `imgui.impl_sdl3`, `imgui.impl_sdlgpu3`, `imgui.impl_opengl3`,
-  `imgui.impl_vulkan` and, on Windows, `imgui.impl_dx12`:
+  `imgui.impl_vulkan`, on Windows `imgui.impl_dx12`, and on macOS `imgui.impl_metal` and
+  `imgui.impl_metal4`:
   `ImGui_ImplSDL3_ProcessEvent()` is `imgui.impl_sdl3.process_event()`. ImPlot and ImGuizmo are
   `imgui.implot` and `imgui.imguizmo` (see below).
 
@@ -203,8 +204,10 @@ missing `end()`. To recover from those errors in the running app instead, set
 The extension does not link SDL3 (except on Windows). Its SDL functions are looked up when
 `import imgui` loads it, in the SDL3 library that pysdl3 ships, which `import imgui` imports and
 exposes first. The backends and pysdl3 thus share one SDL3, so the windows and events that pysdl3
-creates are the backends' own. That library has to be SDL 3.4.16 or newer, the release whose headers
-the extension is compiled against (`SDL3_VERSION` in [CMakeLists.txt](CMakeLists.txt)).
+creates are the backends' own. That library has to be an SDL 3.4 release or newer. The extension is
+compiled against the headers of 3.4.20 (`SDL3_VERSION` in [CMakeLists.txt](CMakeLists.txt)), but
+SDL's patch releases add no functions, so an older 3.4 release works too, such as the 3.4.16 of
+pysdl3 0.9.12b1.
 
 Not bound: C callbacks (`InputText` and size-constraint callbacks, `ImDrawList.add_callback`,
 ImPlot's getters, formatters and transforms), drag-and-drop payloads, the memory allocators, the
@@ -260,9 +263,9 @@ app.run(gui, window_size=(1280, 720))
 
 ## Layout and regenerating the bindings
 
-- `CMakeLists.txt` pins the Dear ImGui release (`IMGUI_GIT_TAG`), the ImPlot and ImGuizmo commits
-  (`IMPLOT_GIT_TAG`, `IMGUIZMO_GIT_TAG`) and the Vulkan headers (`VULKAN_HEADERS_GIT_TAG`), and
-  builds the single extension `imgui._imgui`, which holds them, the backends and all the bindings. They have to live in one extension because Dear
+- `CMakeLists.txt` pins the Dear ImGui and ImPlot releases (`IMGUI_GIT_TAG`, `IMPLOT_GIT_TAG`), the
+  ImGuizmo commit (`IMGUIZMO_GIT_TAG`) and the SDL3 and Vulkan headers that the backends are
+  compiled against (`SDL3_VERSION`, `VULKAN_HEADERS_GIT_TAG`). It builds the single extension `imgui._imgui`, which holds them, the backends and all the bindings. They have to live in one extension because Dear
   ImGui keeps its state in globals.
 - `.github/workflows/wheels.yml` builds the wheels with cibuildwheel (options in `pyproject.toml`),
   and uploads them to PyPI when a version tag is pushed. Bump `version` in `pyproject.toml`

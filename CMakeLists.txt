@@ -8,15 +8,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # reads the tag from this line, so the two cannot drift apart: bump it, rerun
 # generate.py, rebuild, and update its notices in THIRD_PARTY_LICENSES.txt.
 set(IMGUI_GIT_TAG v1.93.0-docking)
-# The same for ImPlot and ImGuizmo, as commits: their last releases predate their
+# The same for ImPlot, and for ImGuizmo as a commit: its last release predates its
 # fixes for the ImDrawList changes of Dear ImGui 1.92.8
-set(IMPLOT_GIT_TAG 851cdbdd60d1dfb64c23e987969694de0f547a6b)
+set(IMPLOT_GIT_TAG v1.1)
 set(IMGUIZMO_GIT_TAG 105e4fde45e4e74aae8973d98750820ef7aca7e2)
 
 # The SDL3 release whose headers the backends are compiled against. SDL3 itself is
-# not linked (see _imgui below), so the SDL3 loaded at runtime has to be this
-# release or a newer one.
-set(SDL3_VERSION 3.4.16)
+# not linked (see _imgui below), so the SDL3 loaded at runtime has to have the
+# functions that these headers declare: any release of the same minor version or a
+# newer one, as SDL's patch releases add no functions.
+set(SDL3_VERSION 3.4.20)
 
 # The Vulkan headers that the Vulkan backend is compiled against. Vulkan itself is
 # not linked either: the backend looks its functions up at runtime (see below).

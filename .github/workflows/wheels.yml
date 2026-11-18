@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # The options are in pyproject.toml ([tool.cibuildwheel])
-      - uses: pypa/cibuildwheel@v4.2.1
+      - uses: pypa/cibuildwheel@v4.3.5
         env:
           # The tests import pysdl3, which downloads SDL3 through GitHub's API
           SDL_GITHUB_TOKEN: ${{ github.token }}
